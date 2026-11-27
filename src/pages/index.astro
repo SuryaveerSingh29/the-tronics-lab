@@ -1,0 +1,174 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContentCard from '../components/ContentCard.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import EmptyState from '../components/EmptyState.astro';
+import { SITE } from '../config';
+import { isPublished, money, safeImage } from '../lib/content';
+
+// Drafts never reach the public site.
+const newest = (a: any, b: any) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf();
+
+const components = (await getCollection('components', isPublished)).sort(newest).slice(0, 3);
+const projects = (await getCollection('projects', isPublished)).sort(newest).slice(0, 3);
+const resources = (await getCollection('resources', isPublished)).sort(newest).slice(0, 3);
+const packs = (await getCollection('learning-packs', isPublished)).sort(newest).slice(0, 3);
+
+const reasons = [
+  { title: 'We do the searching', text: 'We compare parts and keep the ones worth your time, so you spend less time reading datasheets and forum threads.' },
+  { title: 'Plain-language explanations', text: 'Every component page explains what the part does and why you would pick it, without assuming you already know.' },
+  { title: 'Guides you can finish', text: 'Projects list the parts, the budget and the steps up front, so you know what you are getting into before you buy anything.' },
+];
+---
+
+<BaseLayout
+  description="Find reliable electronic components, understand how they work, and follow step-by-step guides to build Arduino and ESP32 projects."
+>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="hero-tagline">{SITE.tagline}</p>
+        <h1 id="hero-title">Explore Electronics. Understand Technology. Build Something.</h1>
+        <p class="lead">
+          The Tronics Lab helps students and makers find the right components, learn how they work, and finish real
+          projects with Arduino and ESP32.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="/components/">Explore Components</a>
+          <a class="btn btn-ghost" href="/projects/">Start Building</a>
+        </div>
+      </div>
+
+      <figure class="hero-board" aria-label="A signal travelling along a circuit trace from Search to Build">
+        <svg viewBox="0 0 560 360" role="img" aria-labelledby="board-title">
+          <title id="board-title">A circuit trace linking a Search pad to a Build pad</title>
+          <g class="grid-lines">
+            <path d="M0 60h560M0 120h560M0 180h560M0 240h560M0 300h560" />
+            <path d="M80 0v360M160 0v360M240 0v360M320 0v360M400 0v360M480 0v360" />
+          </g>
+          <g class="traces">
+            <path d="M60 180h110l40-70h90l40 70h60l40-90h60" />
+            <path d="M170 180l40 70h90l40-70" />
+            <path d="M210 110V60h-60" />
+            <path d="M390 90V40h70" />
+          </g>
+          <path class="pulse" d="M60 180h110l40-70h90l40 70h60l40-90h60" pathLength="100" />
+          <g class="pads">
+            <circle cx="210" cy="110" r="6" />
+            <circle cx="300" cy="110" r="6" />
+            <circle cx="340" cy="180" r="6" />
+            <circle cx="300" cy="250" r="6" />
+            <circle cx="150" cy="60" r="6" />
+            <circle cx="460" cy="40" r="6" />
+          </g>
+          <g class="end-pad">
+            <rect x="20" y="158" width="80" height="44" rx="10" />
+            <text x="60" y="186" text-anchor="middle">Search</text>
+            <rect x="460" y="68" width="80" height="44" rx="10" class="end-build" />
+            <text x="500" y="96" text-anchor="middle">Build</text>
+          </g>
+        </svg>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="featured-components">
+    <div class="wrap">
+      <SectionHeader id="featured-components" title="Featured components" intro="Parts we have looked at closely, explained in plain terms." href="/components/" linkLabel="All components" />
+      {
+        components.length > 0 ? (
+          <div class="grid">
+            {components.map((c) => (
+              <ContentCard href={`/components/${c.id}/`} title={c.data.title} description={c.data.description} image={safeImage(c.data.thumbnail)} badge={c.data.category} meta={[c.data.difficulty]} needsVerification={c.data.needsVerification} />
+            ))}
+          </div>
+        ) : (
+          <EmptyState message="No components are published yet. Add one in the CMS and mark it as not a draft." />
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section section-alt" aria-labelledby="popular-projects">
+    <div class="wrap">
+      <SectionHeader id="popular-projects" title="Popular projects" intro="Each guide lists parts, time and budget before you start." href="/projects/" linkLabel="All projects" />
+      {
+        projects.length > 0 ? (
+          <div class="grid">
+            {projects.map((p) => (
+              <ContentCard href={`/projects/${p.id}/`} title={p.data.title} description={p.data.description} image={safeImage(p.data.thumbnail)} badge={p.data.difficulty} meta={[p.data.estimatedTime]} needsVerification={p.data.needsVerification} />
+            ))}
+          </div>
+        ) : (
+          <EmptyState message="No projects are published yet." />
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="free-resources">
+    <div class="wrap">
+      <SectionHeader id="free-resources" title="Free learning resources" intro="Cheat sheets and references you can download at no cost." href="/resources/" linkLabel="All resources" />
+      {
+        resources.length > 0 ? (
+          <div class="grid">
+            {resources.map((r) => (
+              <ContentCard href={`/resources/${r.id}/`} title={r.data.title} description={r.data.description} image={safeImage(r.data.thumbnail)} badge={r.data.category} meta={['Free PDF']} needsVerification={r.data.needsVerification} />
+            ))}
+          </div>
+        ) : (
+          <EmptyState message="No resources are published yet." />
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section section-alt" aria-labelledby="premium-packs">
+    <div class="wrap">
+      <SectionHeader id="premium-packs" title="Premium learning packs" intro="Structured courses, checked out securely on Gumroad." href="/learning-packs/" linkLabel="All packs" />
+      {
+        packs.length > 0 ? (
+          <div class="grid">
+            {packs.map((k) => (
+              <ContentCard href={`/learning-packs/${k.id}/`} title={k.data.title} description={k.data.description} image={safeImage(k.data.coverImage)} badge={k.data.category} meta={[money(k.data.price, k.data.currency)]} needsVerification={k.data.needsVerification} />
+            ))}
+          </div>
+        ) : (
+          <EmptyState message="No learning packs are published yet." />
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="why-title">
+    <div class="wrap why">
+      <h2 id="why-title">Why The Tronics Lab?</h2>
+      <ul class="why-list">
+        {reasons.map((r) => (
+          <li>
+            <h3>{r.title}</h3>
+            <p class="muted">{r.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section-alt" aria-labelledby="newsletter-title">
+    <div class="wrap newsletter">
+      <div>
+        <h2 id="newsletter-title">Get new guides by email</h2>
+        <p class="muted">Email signup is not connected yet. This form is a placeholder until a mailing service is chosen.</p>
+      </div>
+      <form class="news-form" aria-describedby="news-note">
+        <label for="email">Email address</label>
+        <div class="news-row">
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" disabled />
+          <button class="btn btn-primary" type="submit" disabled>Subscribe</button>
+        </div>
+        <p id="news-note" class="muted small">Coming soon.</p>
+      </form>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,26 @@
+---
+interface Props {
+  href: string;
+  title: string;
+  description: string;
+  image: string;
+  imageAlt?: string;
+  badge?: string;
+  meta?: string[];
+  needsVerification?: boolean;
+}
+const { href, title, description, image, imageAlt = '', badge, meta = [], needsVerification = false } = Astro.props;
+---
+
+<article class="card">
+  <a class="card-media" href={href} tabindex="-1" aria-hidden="true">
+    <img src={image} alt="" loading="lazy" width="640" height="400" />
+  </a>
+  <div class="card-body">
+    {badge && <p class="chip">{badge}</p>}
+    <h3><a href={href}>{title}</a></h3>
+    <p class="muted">{description}</p>
+    {meta.length > 0 && <p class="card-meta">{meta.join(' | ')}</p>}
+    {needsVerification && <p class="verify">Sample: needs technical verification</p>}
+  </div>
+</article>

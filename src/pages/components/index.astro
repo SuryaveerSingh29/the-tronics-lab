@@ -1,0 +1,58 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ContentCard from '../../components/ContentCard.astro';
+import SearchBar from '../../components/SearchBar.astro';
+import CategoryFilter from '../../components/CategoryFilter.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import FilterScript from '../../components/FilterScript.astro';
+import { isPublished, safeImage } from '../../lib/content';
+
+const items = (await getCollection('components', isPublished)).sort((a, b) =>
+  a.data.title.localeCompare(b.data.title),
+);
+const categories = [...new Set(items.map((i) => i.data.category))].sort();
+---
+
+<BaseLayout
+  title="Electronic components"
+  description="Browse curated electronic components with plain-language explanations, key specifications and related projects."
+>
+  <section class="page-head">
+    <div class="wrap">
+      <h1>Components</h1>
+      <p class="lead">Parts worth knowing, explained simply. Search by name or filter by category.</p>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Component library">
+    <div class="wrap" data-filter-root data-noun="components">
+      {
+        items.length === 0 ? (
+          <EmptyState message="No components are published yet. Add one in the CMS and turn draft off." />
+        ) : (
+          <>
+            <form class="filters" role="search" onsubmit="return false">
+              <SearchBar />
+              <CategoryFilter options={categories} />
+            </form>
+            <p class="result-count muted" data-filter-count role="status" aria-live="polite">
+              Showing {items.length} of {items.length} components
+            </p>
+            <div class="grid">
+              {items.map((c) => (
+                <div class="filter-item" data-title={c.data.title.toLowerCase()} data-category={c.data.category}>
+                  <ContentCard href={`/components/${c.id}/`} title={c.data.title} description={c.data.description} image={safeImage(c.data.thumbnail)} badge={c.data.category} meta={[c.data.difficulty]} needsVerification={c.data.needsVerification} />
+                </div>
+              ))}
+            </div>
+            <div data-filter-empty hidden>
+              <EmptyState message="No components match your search. Clear the search or choose another category." />
+            </div>
+          </>
+        )
+      }
+    </div>
+  </section>
+  <FilterScript />
+</BaseLayout>

@@ -1,0 +1,117 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config';
+import { isPublished, safeImage } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const items = await getCollection('components', isPublished);
+  const projects = await getCollection('projects', isPublished);
+  return items.map((entry) => ({
+    params: { id: entry.id },
+    props: {
+      entry,
+      // Only link to projects that exist and are published.
+      related: projects.filter((p) => entry.data.relatedProjects.includes(p.id)),
+    },
+  }));
+}
+
+const { entry, related } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+
+const hero = safeImage(data.thumbnail);
+const pageUrl = new URL(Astro.url.pathname, Astro.site ?? SITE.url).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: data.title,
+    description: data.seoDescription ?? data.description,
+    image: new URL(hero, Astro.site ?? SITE.url).href,
+    datePublished: data.publishedAt.toISOString(),
+    mainEntityOfPage: pageUrl,
+    publisher: { '@type': 'Organization', name: SITE.name },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site ?? SITE.url).href },
+      { '@type': 'ListItem', position: 2, name: 'Components', item: new URL('/components/', Astro.site ?? SITE.url).href },
+      { '@type': 'ListItem', position: 3, name: data.title, item: pageUrl },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={data.seoTitle ?? data.title}
+  description={data.seoDescription ?? data.description}
+  image={hero}
+  type="article"
+  jsonLd={jsonLd}
+>
+  <article class="wrap detail">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a> <span aria-hidden="true">/</span>
+      <a href="/components/">Components</a> <span aria-hidden="true">/</span>
+      <span aria-current="page">{data.title}</span>
+    </nav>
+
+    <header class="detail-head">
+      <div>
+        <p class="chip">{data.category}</p>
+        <h1>{data.title}</h1>
+        <p class="lead">{data.description}</p>
+        <p class="muted">Difficulty: {data.difficulty}{data.priceRange ? ` | Typical price: ${data.priceRange}` : ''}</p>
+      </div>
+      <img class="detail-img" src={hero} alt={data.thumbnailAlt} width="640" height="400" />
+    </header>
+
+    {data.needsVerification && (
+      <p class="banner" role="note">
+        This page contains sample content that has not been technically verified.
+      </p>
+    )}
+
+    <div class="detail-cols">
+      <div class="prose">
+        <h2>About this component</h2>
+        <Content />
+      </div>
+
+      <aside class="side">
+        {data.specifications.length > 0 && (
+          <section aria-labelledby="specs-title">
+            <h2 id="specs-title">Main specifications</h2>
+            <table class="spec-table">
+              <tbody>
+                {data.specifications.map((s) => (
+                  <tr><th scope="row">{s.label}</th><td>{s.value}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        )}
+
+        {data.applications.length > 0 && (
+          <section aria-labelledby="apps-title">
+            <h2 id="apps-title">Applications</h2>
+            <ul class="bullets">{data.applications.map((a) => <li>{a}</li>)}</ul>
+          </section>
+        )}
+
+        {related.length > 0 && (
+          <section aria-labelledby="rel-title">
+            <h2 id="rel-title">Related projects</h2>
+            <ul class="bullets">
+              {related.map((p) => <li><a href={`/projects/${p.id}/`}>{p.data.title}</a></li>)}
+            </ul>
+          </section>
+        )}
+      </aside>
+    </div>
+  </article>
+</BaseLayout>

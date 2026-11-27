@@ -1,0 +1,102 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config';
+import { isPublished, safeImage, publicFileExists } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const resources = await getCollection('resources', isPublished);
+  const components = await getCollection('components', isPublished);
+  const projects = await getCollection('projects', isPublished);
+  return resources.map((entry) => ({
+    params: { id: entry.id },
+    props: {
+      entry,
+      components: components.filter((c) => entry.data.relatedComponents.includes(c.id)),
+      projects: projects.filter((p) => entry.data.relatedProjects.includes(p.id)),
+    },
+  }));
+}
+
+const { entry, components, projects } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const base = Astro.site ?? SITE.url;
+const pageUrl = new URL(Astro.url.pathname, base).href;
+const hero = safeImage(data.thumbnail);
+const pdfReady = publicFileExists(data.pdfFile);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: data.title,
+    description: data.seoDescription ?? data.description,
+    image: new URL(hero, base).href,
+    datePublished: data.publishedAt.toISOString(),
+    isAccessibleForFree: true,
+    url: pageUrl,
+    publisher: { '@type': 'Organization', name: SITE.name },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', base).href },
+      { '@type': 'ListItem', position: 2, name: 'Resources', item: new URL('/resources/', base).href },
+      { '@type': 'ListItem', position: 3, name: data.title, item: pageUrl },
+    ],
+  },
+];
+---
+
+<BaseLayout title={data.seoTitle ?? data.title} description={data.seoDescription ?? data.description} image={hero} type="article" jsonLd={jsonLd}>
+  <article class="wrap detail">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a> <span aria-hidden="true">/</span>
+      <a href="/resources/">Resources</a> <span aria-hidden="true">/</span>
+      <span aria-current="page">{data.title}</span>
+    </nav>
+
+    <header class="detail-head">
+      <div>
+        <p class="chip">{data.category}</p>
+        <h1>{data.title}</h1>
+        <p class="lead">{data.description}</p>
+        {
+          pdfReady ? (
+            <a class="btn btn-primary" href={data.pdfFile} download>Download free PDF</a>
+          ) : (
+            <p class="empty">The PDF for this resource has not been uploaded yet.</p>
+          )
+        }
+      </div>
+      <img class="detail-img" src={hero} alt={data.thumbnailAlt} width="640" height="400" />
+    </header>
+
+    {data.needsVerification && (
+      <p class="banner" role="note">This resource contains sample content that has not been technically verified.</p>
+    )}
+
+    <div class="detail-cols">
+      <div class="prose">
+        <h2>About this resource</h2>
+        <Content />
+      </div>
+      <aside class="side">
+        {components.length > 0 && (
+          <section aria-labelledby="rc-title">
+            <h2 id="rc-title">Related components</h2>
+            <ul class="bullets">{components.map((c) => <li><a href={`/components/${c.id}/`}>{c.data.title}</a></li>)}</ul>
+          </section>
+        )}
+        {projects.length > 0 && (
+          <section aria-labelledby="rp-title">
+            <h2 id="rp-title">Related projects</h2>
+            <ul class="bullets">{projects.map((p) => <li><a href={`/projects/${p.id}/`}>{p.data.title}</a></li>)}</ul>
+          </section>
+        )}
+      </aside>
+    </div>
+  </article>
+</BaseLayout>

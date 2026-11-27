@@ -1,0 +1,12 @@
+---
+interface Props { options: string[]; id?: string; label?: string; allLabel?: string; param?: string }
+const { options, id = 'category', label = 'Category', allLabel = 'All categories', param = 'category' } = Astro.props;
+---
+
+<div class="field">
+  <label for={id}>{label}</label>
+  <select id={id} data-filter-select={param}>
+    <option value="">{allLabel}</option>
+    {options.map((o) => <option value={o}>{o}</option>)}
+  </select>
+</div>

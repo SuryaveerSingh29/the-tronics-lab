@@ -1,0 +1,28 @@
+---
+import { NAV, SOCIALS, SITE } from '../config';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <p class="footer-brand">{SITE.name}</p>
+      <p class="muted">{SITE.tagline}</p>
+    </div>
+    <nav aria-label="Footer">
+      <p class="footer-title">Explore</p>
+      <ul>
+        {NAV.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+      </ul>
+    </nav>
+    <nav aria-label="Social links">
+      <p class="footer-title">Follow</p>
+      <ul>
+        {SOCIALS.map((s) => <li><a href={s.href} rel="noopener">{s.label}</a></li>)}
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap footer-base muted">
+    <small>&copy; {year} {SITE.name}. Sample content is marked and needs verification before publishing.</small>
+  </div>
+</footer>

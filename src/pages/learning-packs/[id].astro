@@ -1,0 +1,111 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config';
+import { isPublished, money, safeImage, publicFileExists } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const packs = await getCollection('learning-packs', isPublished);
+  return packs.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const base = Astro.site ?? SITE.url;
+const pageUrl = new URL(Astro.url.pathname, base).href;
+const cover = safeImage(data.coverImage);
+const previews = data.previewImages.filter((p) => publicFileExists(p));
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: data.title,
+    description: data.seoDescription ?? data.description,
+    image: new URL(cover, base).href,
+    brand: { '@type': 'Brand', name: SITE.name },
+    ...(data.gumroadUrl
+      ? {
+          offers: {
+            '@type': 'Offer',
+            price: data.price,
+            priceCurrency: data.currency,
+            url: data.gumroadUrl,
+            availability: 'https://schema.org/InStock',
+          },
+        }
+      : {}),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', base).href },
+      { '@type': 'ListItem', position: 2, name: 'Learning packs', item: new URL('/learning-packs/', base).href },
+      { '@type': 'ListItem', position: 3, name: data.title, item: pageUrl },
+    ],
+  },
+];
+---
+
+<BaseLayout title={data.seoTitle ?? data.title} description={data.seoDescription ?? data.description} image={cover} jsonLd={jsonLd}>
+  <article class="wrap detail">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a> <span aria-hidden="true">/</span>
+      <a href="/learning-packs/">Learning packs</a> <span aria-hidden="true">/</span>
+      <span aria-current="page">{data.title}</span>
+    </nav>
+
+    <header class="detail-head">
+      <div>
+        {data.category && <p class="chip">{data.category}</p>}
+        <h1>{data.title}</h1>
+        <p class="lead">{data.description}</p>
+        <p class="price">{money(data.price, data.currency)}</p>
+        {
+          data.gumroadUrl ? (
+            <a class="btn btn-primary" href={data.gumroadUrl} rel="noopener noreferrer">Buy now on Gumroad</a>
+          ) : (
+            <p class="empty">The purchase link for this pack has not been added yet.</p>
+          )
+        }
+      </div>
+      <img class="detail-img" src={cover} alt={data.coverAlt} width="640" height="400" />
+    </header>
+
+    {data.needsVerification && (
+      <p class="banner" role="note">This pack contains sample content. Price and contents are placeholders.</p>
+    )}
+
+    <div class="detail-cols">
+      <div class="prose">
+        <h2>About this pack</h2>
+        <Content />
+
+        {data.learningObjectives.length > 0 && (
+          <>
+            <h2>What you will learn</h2>
+            <ul class="bullets">{data.learningObjectives.map((o) => <li>{o}</li>)}</ul>
+          </>
+        )}
+
+        {previews.length > 0 && (
+          <>
+            <h2>Preview</h2>
+            <div class="previews">{previews.map((p) => <img src={p} alt="" loading="lazy" />)}</div>
+          </>
+        )}
+      </div>
+
+      <aside class="side">
+        {data.whatsIncluded.length > 0 && (
+          <section aria-labelledby="inc-title">
+            <h2 id="inc-title">What is included</h2>
+            <ul class="bullets">{data.whatsIncluded.map((i) => <li>{i}</li>)}</ul>
+          </section>
+        )}
+      </aside>
+    </div>
+  </article>
+</BaseLayout>

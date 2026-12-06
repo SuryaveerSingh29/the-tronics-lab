@@ -4,18 +4,20 @@ description: A Wi-Fi and Bluetooth capable microcontroller board popular for IoT
 category: Microcontrollers
 difficulty: Intermediate
 thumbnailAlt: Placeholder image for an ESP32 development board
-needsVerification: true
 specifications:
-  - { label: Connectivity, value: "Wi-Fi and Bluetooth (confirm for your exact board)" }
-  - { label: Pinout, value: "Varies by board. Verify against your board's documentation." }
+  - label: Connectivity
+    value: Wi-Fi and Bluetooth (confirm for your exact board)
+  - label: Pinout
+    value: Varies by board. Verify against your board's documentation.
 applications:
   - IoT sensors
   - Weather stations
   - Wireless control projects
 relatedProjects:
   - esp32-weather-station
+needsVerification: true
+draft: false
 publishedAt: 2026-11-21
-
 ---
 > **Sample content. Needs technical verification** before publishing.
 

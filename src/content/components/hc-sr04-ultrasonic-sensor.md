@@ -6,6 +6,7 @@ description: >-
 category: Sensors
 difficulty: Beginner
 thumbnailAlt: Placeholder image for the HC-SR04 ultrasonic sensor
+priceRange: "24"
 specifications:
   - label: Operating voltage
     value: Check supplier datasheet (sample entry, not verified)

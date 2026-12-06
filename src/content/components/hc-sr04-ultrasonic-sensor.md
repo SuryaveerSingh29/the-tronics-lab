@@ -21,7 +21,7 @@ applications:
 relatedProjects:
   - arduino-distance-measurement
 needsVerification: true
-draft: true
+draft: false
 publishedAt: 2026-11-20
 ---
 > **Sample content. Needs technical verification** before publishing.

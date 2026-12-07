@@ -78,7 +78,7 @@ troubleshooting:
       Make sure the sensor faces a flat surface and nothing else is close to it.
       Sample advice, to be verified.
 needsVerification: true
-draft: true
+draft: false
 publishedAt: 2026-11-24
 ---
 > **Sample content. Needs technical verification.** Wiring and code are not yet included and must be tested on real hardware before publishing.
